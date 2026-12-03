@@ -6,7 +6,7 @@ third_party {
     type: GIT
     value: "https://github.com/gpac/gpac.git"
   }
-  version: "6c9831f611e3794dbc441297464061e6617c2b21"
+  version: "c8c435f2897d7b92036bdfbc3bd3402455b237e8"
   license_type: RESTRICTED
-  last_upgrade_date { year: 2026 month: 11 day: 16 }
+  last_upgrade_date { year: 2026 month: 12 day: 3 }
 }

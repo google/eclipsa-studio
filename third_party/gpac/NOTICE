@@ -7,7 +7,7 @@ IAMF-in-ISOBMFF .mp4 file (engine/iamf/iamf_muxer.cc).
 
   Project:    GPAC — https://gpac.io  (https://github.com/gpac/gpac)
   Mirror:     https://third-party-mirror.googlesource.com/gpac
-  Version:    commit 6c9831f611e3794dbc441297464061e6617c2b21 (abi-16.31)
+  Version:    commit c8c435f2897d7b92036bdfbc3bd3402455b237e8 (abi-17.0)
   Copyright:  © Telecom Paris and the GPAC authors
   License:    GNU Lesser General Public License, version 2.1 or later
               (LGPL-2.1-or-later)
