@@ -41,7 +41,7 @@ Windows produces `lib/libgpac.dll` **and** `lib/gpac.lib` (the MSVC import
 library the engine links against — a Unix `.dylib`/`.so` needs no separate
 import lib). Bazel's `cc_import` in `BUILD.bazel` picks them up. Pinned in
 `engine/deps/versions.env` to GPAC commit
-`6c9831f611e3794dbc441297464061e6617c2b21` (`abi-16.31`).
+`c8c435f2897d7b92036bdfbc3bd3402455b237e8` (`abi-17.0`).
 
 Both scripts apply any patches in `patches/` to the checkout before
 configuring it; `patches/README.md` describes the convention.
