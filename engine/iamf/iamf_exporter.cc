@@ -18,13 +18,11 @@
 #include <cinttypes>
 #include <cstdio>
 #include <memory>
+#include <span>
 #include <string>
 #include <vector>
 
-#include "absl/status/status.h"
-#include "absl/status/statusor.h"
 #include "absl/strings/string_view.h"
-#include "absl/types/span.h"
 #include "bounce/element_stream.h"
 #include "engine_log.h"
 #include "google/protobuf/io/tokenizer.h"
@@ -34,6 +32,7 @@
 #include "iamf/cli/proto/user_metadata.pb.h"
 #include "iamf/include/iamf_tools/iamf_encoder_factory.h"
 #include "iamf/include/iamf_tools/iamf_encoder_interface.h"
+#include "iamf/include/iamf_tools/iamf_tools_api_types.h"
 #include "iamf/include/iamf_tools/iamf_tools_encoder_api_types.h"
 
 namespace eclipsa_studio {
@@ -361,18 +360,14 @@ int32_t IamfExporter::EncodePushParsed(
                "EncodePush: UserMetadata reserialization failed");
     return -21;
   }
-  auto encoder_or =
+  std::unique_ptr<iamf_tools::api::IamfEncoderInterface> encoder =
       iamf_tools::api::IamfEncoderFactory::CreateFileGeneratingIamfEncoder(
           serialized, output_iamf_path);
-  if (!encoder_or.ok()) {
+  if (encoder == nullptr) {
     engine_log(ECLIPSA_STUDIO_LOG_ERROR, "iamf",
-               "EncodePush: encoder create failed:");
-    engine_log_lines(ECLIPSA_STUDIO_LOG_ERROR, "iamf",
-                     encoder_or.status().message());
+               "EncodePush: encoder create failed");
     return -21;
   }
-  std::unique_ptr<iamf_tools::api::IamfEncoderInterface> encoder =
-      std::move(*encoder_or);
 
   {
     char buf[256];
@@ -417,7 +412,7 @@ int32_t IamfExporter::EncodePushParsed(
       auto& element_data =
           unit_data.audio_element_id_to_data[resolved[e].audio_element_id];
       for (size_t ch = 0; ch < resolved[e].channel_keys.size(); ++ch) {
-        element_data[resolved[e].channel_keys[ch]] = absl::MakeConstSpan(
+        element_data[resolved[e].channel_keys[ch]] = std::span<const double>(
             double_storage[e].data() + ch * frame_size, span_frames);
       }
     }
@@ -469,22 +464,23 @@ int32_t IamfExporter::EncodePushParsed(
       }
       if (unit_frames < frame_size) build_spans(unit_frames);
 
-      const absl::Status status = encoder->Encode(unit_data);
+      const iamf_tools::api::IamfStatus status = encoder->Encode(unit_data);
       if (!status.ok()) {
         engine_log(ECLIPSA_STUDIO_LOG_ERROR, "iamf",
                    "EncodePush: Encode failed:");
-        engine_log_lines(ECLIPSA_STUDIO_LOG_ERROR, "iamf", status.message());
+        engine_log_lines(ECLIPSA_STUDIO_LOG_ERROR, "iamf",
+                         status.error_message);
         abort_encode();
         return -22;
       }
       ++units_pushed;
 
       if (units_pushed == total_units) {
-        const absl::Status fin = encoder->FinalizeEncode();
+        const iamf_tools::api::IamfStatus fin = encoder->FinalizeEncode();
         if (!fin.ok()) {
           engine_log(ECLIPSA_STUDIO_LOG_ERROR, "iamf",
                      "EncodePush: FinalizeEncode failed:");
-          engine_log_lines(ECLIPSA_STUDIO_LOG_ERROR, "iamf", fin.message());
+          engine_log_lines(ECLIPSA_STUDIO_LOG_ERROR, "iamf", fin.error_message);
           abort_encode();
           return -24;
         }
@@ -501,11 +497,12 @@ int32_t IamfExporter::EncodePushParsed(
       }
     }
 
-    const absl::Status out = encoder->OutputTemporalUnit(tu_obus);
+    const iamf_tools::api::IamfStatus out =
+        encoder->OutputTemporalUnit(tu_obus);
     if (!out.ok()) {
       engine_log(ECLIPSA_STUDIO_LOG_ERROR, "iamf",
                  "EncodePush: OutputTemporalUnit failed:");
-      engine_log_lines(ECLIPSA_STUDIO_LOG_ERROR, "iamf", out.message());
+      engine_log_lines(ECLIPSA_STUDIO_LOG_ERROR, "iamf", out.error_message);
       abort_encode();
       return -23;
     }

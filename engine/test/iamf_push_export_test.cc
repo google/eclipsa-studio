@@ -198,11 +198,11 @@ TEST_F(IamfPushExportTest, OpusEncoderDelayMatchesAppPadConstant) {
   std::string serialized;
   ASSERT_TRUE(user_metadata.SerializeToString(&serialized));
 
-  auto encoder_or =
+  auto encoder =
       iamf_tools::api::IamfEncoderFactory::CreateFileGeneratingIamfEncoder(
           serialized, dir_ + "/delay_pin.iamf");
-  ASSERT_TRUE(encoder_or.ok()) << encoder_or.status().message();
-  EXPECT_EQ((*encoder_or)->GetEncoderDelay(), 312u)
+  ASSERT_NE(encoder, nullptr);
+  EXPECT_EQ(encoder->GetEncoderDelay(), 312u)
       << "the iamf-tools Opus encoder no longer reports a 312-sample "
          "lookahead at 48 kHz; update kOpusEncoderDelay in "
          "app/lib/export/iamf_export_config.dart (and this test) in "

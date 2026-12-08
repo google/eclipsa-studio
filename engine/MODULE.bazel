@@ -34,7 +34,7 @@ bazel_dep(name = "rules_license", version = "1.0.0")
 bazel_dep(name = "loudness_ebur128", version = "1.0.0")
 bazel_dep(name = "abseil-cpp", version = "20260526.0")
 bazel_dep(name = "eigen", version = "3.4.0.bcr.3")
-bazel_dep(name = "iamf_tools", version = "3.0.0")
+bazel_dep(name = "iamf_tools", version = "4.0.0")
 bazel_dep(name = "protobuf", version = "36.0.bcr.1")
 bazel_dep(name = "oar", version = "1.0.0")
 bazel_dep(name = "obr", version = "1.0.0")
@@ -75,7 +75,7 @@ git_override(
 # sets IAMF_TOOLS_COMMIT to the fork's merge base with upstream, or
 # leaves it unchanged with --keep-pin; commit the patch, with this file
 # when IAMF_TOOLS_COMMIT moved.
-IAMF_TOOLS_COMMIT = "a4f98a5dbec39c4f0493c47f0ec0708ca536f8b6"
+IAMF_TOOLS_COMMIT = "28e5b072c669cbd9959c84284cedde5e15bca982"
 
 git_override(
     module_name = "iamf_tools",
